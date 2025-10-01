@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>The Poet's Gallery</title>
+    <!-- Load Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+      /* Custom styles for a beautiful, scrollable poem display */
+      @import url("https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;700&family=Inter:wght@400;600&display=swap");
+
+      body {
+        font-family: "Inter", sans-serif;
+        background-color: #f8f8f8; /* Soft Off-White Background */
+      }
+      .font-serif {
+        font-family: "Cormorant Garamond", serif;
+      }
+
+      /* Basic fade-in animation for smooth loading */
+      .animate-fade-in {
+        animation: fadeIn 0.5s ease-out;
+      }
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+
+      /* Hide scrollbar but allow scrolling */
+      .scrollbar-hide::-webkit-scrollbar {
+        display: none;
+      }
+      .scrollbar-hide {
+        -ms-overflow-style: none; /* IE and Edge */
+        scrollbar-width: none; /* Firefox */
+      }
+
+      /* Utility for truncating text in cards */
+      .line-clamp-1 {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 1;
+      }
+      .line-clamp-2 {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+      }
+      .line-clamp-4 {
+        overflow: hidden;
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 4;
+      }
+    </style>
+  </head>
+  <body class="min-h-screen text-slate-900 antialiased">
+    <!-- Header -->
+    <header
+      class="bg-white shadow-lg border-b border-slate-200 sticky top-0 z-10"
+    >
+      <div
+        class="max-w-7xl mx-auto py-5 px-4 sm:px-6 lg:px-8 flex justify-between items-center"
+      >
+        <h1
+          class="text-4xl font-serif font-extrabold tracking-tight text-indigo-800"
+        >
+          The Nyan's Poem Gallery
+        </h1>
+        <!-- User display will now show the name -->
+        <span
+          id="user-display"
+          class="text-sm text-slate-500 bg-slate-100 p-2 rounded-lg hidden lg:block border border-slate-300"
+        >
+          You: ...
+        </span>
+      </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-12">
+      <h2
+        class="text-4xl font-serif font-bold text-slate-900 mb-8 border-b border-slate-300 pb-3"
+      >
+        Recent Verses
+      </h2>
+
+      <!-- Poem List / Grid -->
+      <section
+        id="poem-list"
+        class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-8 animate-fade-in"
+      >
+        <!-- Poem Cards will be injected here by JavaScript -->
+      </section>
+
+      <!-- Poem Detail Modal (initially hidden) -->
+      <div
+        id="detail-modal"
+        class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-sm p-4"
+      >
+        <div
+          id="modal-content"
+          class="bg-white rounded-2xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl border border-slate-300 transform transition-all duration-300 overflow-hidden"
+        >
+          <!-- Close Button -->
+          <button
+            id="close-modal-btn"
+            class="absolute top-4 right-4 text-slate-600 hover:text-indigo-600 p-2 rounded-full bg-slate-100/50 z-20"
+          >
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="h-6 w-6"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
+
+          <!-- Scrollable Content Area -->
+          <div class="p-8 sm:p-10 overflow-y-auto scrollbar-hide flex-grow">
+            <h1
+              id="detail-title"
+              class="text-5xl font-serif font-extrabold text-indigo-800 mb-4"
+            ></h1>
+            <p
+              id="detail-author"
+              class="text-xl text-slate-600 mb-8 border-b border-slate-200 pb-4 font-sans italic"
+            ></p>
+
+            <!-- Poem Content -->
+            <div
+              id="detail-content"
+              class="text-slate-800 text-2xl leading-relaxed whitespace-pre-wrap font-serif tracking-wide mb-12"
+            ></div>
+
+            <!-- Comment Section -->
+            <div
+              class="mt-12 p-6 bg-slate-100 rounded-xl shadow-inner border border-slate-200"
+            >
+              <div
+                class="flex justify-between items-center mb-6 border-b border-slate-200 pb-4"
+              >
+                <h3
+                  id="comment-count-title"
+                  class="text-2xl font-serif font-bold text-slate-900"
+                >
+                  Reader's Thoughts (0)
+                </h3>
+                <button
+                  id="detail-like-btn"
+                  class="flex items-center space-x-2 px-4 py-2 rounded-full transition-all duration-300 group hover:scale-[1.05] border border-transparent"
+                >
+                  <svg
+                    xmlns="http://www.w3.org/2000/svg"
+                    class="h-6 w-6 transition-transform group-hover:scale-110"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                  >
+                    <path
+                      d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"
+                    />
+                  </svg>
+                  <span id="detail-like-count" class="font-bold text-lg"
+                    >0 Likes</span
+                  >
+                </button>
+              </div>
+
+              <!-- Comment Form -->
+              <form id="comment-form" class="mb-8">
+                <!-- Removed Name Input Field as name is now set at the start -->
+
+                <textarea
+                  id="comment-input"
+                  rows="3"
+                  class="w-full p-4 bg-white text-slate-900 border border-slate-300 rounded-xl focus:ring-indigo-500 focus:border-indigo-500 resize-none placeholder-slate-500 transition-colors"
+                  placeholder="Share your thoughts on this profound piece..."
+                  required
+                ></textarea>
+                <div class="flex justify-between items-center mt-3">
+                  <span class="text-sm text-slate-600 italic"
+                    >Commenting as
+                    <span
+                      id="commenter-name"
+                      class="font-semibold text-indigo-600"
+                    ></span
+                  ></span>
+                  <button
+                    type="submit"
+                    class="px-6 py-2 bg-indigo-600 text-white font-semibold rounded-lg shadow-md shadow-indigo-500/30 hover:bg-indigo-500 disabled:bg-indigo-700 transition-colors duration-200"
+                  >
+                    Post Comment
+                  </button>
+                </div>
+              </form>
+
+              <!-- Comment List -->
+              <div id="comments-container" class="space-y-4">
+                <!-- Comments will be injected here -->
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Sign-In Modal (appears on first visit/if name is default) -->
+    <div
+      id="signin-modal"
+      class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black bg-opacity-80 backdrop-blur-sm p-4"
+    >
+      <div
+        class="bg-white rounded-2xl w-full max-w-sm p-8 shadow-2xl border border-slate-300"
+      >
+        <h3 class="text-3xl font-serif font-bold text-indigo-800 mb-4">
+          Welcome to the Gallery
+        </h3>
+        <p class="text-slate-600 mb-6">
+          Please enter your name to personalize your reading and commenting
+          experience.
+        </p>
+        <form id="signin-form">
+          <input
+            type="text"
+            id="initial-name-input"
+            class="w-full p-3 bg-white text-slate-900 border border-slate-300 rounded-lg focus:ring-indigo-500 focus:border-indigo-500 placeholder-slate-500 transition-colors"
+            placeholder="Your display name (e.g., Alex, Jane Doe)"
+            required
+          />
+          <button
+            type="submit"
+            class="w-full mt-4 px-6 py-3 bg-indigo-600 text-white font-semibold rounded-lg shadow-md shadow-indigo-500/30 hover:bg-indigo-500 transition-colors duration-200"
+          >
+            Enter Gallery
+          </button>
+        </form>
+      </div>
+    </div>
+
+    <script>
+      // Use a UUID or simple random string for the local user ID
+      const USER_ID =
+        localStorage.getItem("localUserId") || crypto.randomUUID();
+      localStorage.setItem("localUserId", USER_ID);
+
+      const DEFAULT_USER_PREFIX = "Reader_";
+      // New: Use a stored name, or a default string.
+      let USER_NAME =
+        localStorage.getItem("localUserName") ||
+        `${DEFAULT_USER_PREFIX}${USER_ID.substring(0, 4)}`;
+
+      // --- LOCAL POEM DATA ---
+      // Pre-loaded, local data for the poems (NOW EXPANDED)
+      const initialPoems = [
+        {
+          id: "1",
+          title: "The Mirror",
+          content:
+            "I encountered her in a mirror,\nAnd she felt like a stranger to me,\nyet somehow familiar.\n\nDespite her wide, inviting smile,\nThere was an unmistakable chill\nand hardness in her demeanour.\n\nHer eyes held a profound depth,\nhinting at a story all their own.\n\nThey say a mirror reflects who we are,\nBut what I saw reflected back,\nwas someone entirely different.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "2",
+          title: "Redefining Love",
+          content:
+            "Loving again was never something I planned\nLoving a second time seemed harder\nThis time, I was no longer a bubbly girl\nfull of love.\n\nI was in pieces, some cracks and some\nscattered.\nI was filled with prejudice and bitterness\nI had become as sharp as a double-edged\nblade, ready to hurt anyone who tries to\ncome closer.\nI was like an injured Animal, licking its\nown wound.\nI armed myself to protect against any harm.\n\nThen he appeared, as gentle and the most\nharmless being\nHe didn't remind me of my wound.\nHe didn't ask how I was harmed.\nHe simply stayed there beside me even when\nit wasn't easy.\nHe showed me how I was worth it.\nHe told me he loved me.\nHe held me, even with all my brokenness.\n\nHow could I not love someone who redefined\nthe LOVE for me, in its sweetest form!\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "3",
+          title: "Embracing the Love That Stays",
+          content:
+            "When you left me behind,\nDid you feel the ache?\nDid the crowd feel a little colder,\na little lonelier without me?\nDid you realize you took a piece of\nme with you?\nDid you feel lost?\nBecause I did...\nI felt it all.\n\nBut still, I rose.\n\nI smile now...\nHow could I not, when my friends\noffered their support so freely?\nHow could I not see the unwavering\nlove, my family has given me all\nalong?\nHow could I ignore the mercy and\ngrace my Lord continues to pour into\nmy life?\n\nSo, I chose to let go of the\nbitterness,\nAnd learned to embrace the love that\nnever left.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "4",
+          title: "A Lie From Far Away",
+          content:
+            "When I am far away and\nunwell,\nI tell her, \"I'm fine, don't\nworry.\"\nNot because I am strong,\nBut because I cannot bear to\nplace the weight of worry on\nher.\n\nAnd in that moment,\nI feel sad, not for myself,\nBut because I realize my mom\nmust have done the same,\nHiding her pain so I could\nsleep in peace.\n\nThat realization breaks me\nsoftly.\nIt's a quiet kind of love\nthat exists,\nA quiet kind of lie,\nBorn only out of love.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "5",
+          title: "Enough",
+          content:
+            "I won't say you took all my\nissues away, but believe me,\nThere wasn't anything more you\ncould have done.\n\nI want you to know that your\npresence gave me joy...\nYou brought a smile to my face\nwith every conversation.\n\nYou were the best thing that\nhappened to me in that moment...\n\nSometimes, we just need the\nfeeling of assurance,\nwhile fighting our own battles.\nSome battles are meant to be\nfought alone...\n\nNever feel that you are not\nenough.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "6",
+          title: "Love I Can't Touch",
+          content:
+            "I wish we could return to the\npast\nWhen our love was untouched\nBefore your betrayal had left a\nscar on me\n\nI wish I could forget the\nmemories of pain and the\nbrokenness I felt\nSo I could hold you\nwholeheartedly without fear or\ntrembling hand\n\nBut the past won't return nor\ncan the memories be forgotten\nSo, my love for you remains as\nthe ghost I can't embrace\n\nNyan",
+          author: "Nyan",
+        },
+        {
+          id: "7",
+          title: "Fragments of You",
+          content:
+            "It's been quite some time,\nand I find myself reflecting on the\nwarmth of your hand and the comfort of\nbeing held close to you.\n\nI understand that those moments are now\njust memories,\nBut I can feel the weight of their\nabsence.\n\nThe fireworks we once watched together\nserve as a reminder of the beautiful\ntimes we had,\neven if they now, feel distant.\n\nI cherish the fragments of you that\nlinger in my heart,\nas they remind me of the profound\nimpact you had on my life.\n\nIt's okay to miss what we had; those\nfeelings speak to the deep connection\nwe shared and the love that was once\nours.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "8",
+          title: "The Mirage",
+          content:
+            "In the chaos of war,\nHe stood as a beacon of hope,\nassuring me that brighter days were\nahead.\n\nAmidst the turmoil,\nhe showed me how to truly live.\nHe encouraged me to laugh and\ncultivate contentment.\nThrough his influence,\nI evolved into a stronger version of\nmyself.\n\nAnd when the storm finally passed,\nI recognized the truth:\nyou were never real,\nYou were a mirage crafted for my\nweary soul.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "9",
+          title: "Final Act of Love",
+          content:
+            "I loved him with all I\nhad,\nwith everything I\nunderstood about love.\nAnd then I realized that\nmy way of loving him was\nnever the way he\ndescribed love.\n\nMy way of loving him\nseemed to restrain him,\nbut love was never meant\nto restrain, never meant\nto hurt so badly.\n\nSo opening the cage and\nletting him go was my\nfinal act of love toward\nhim.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "10",
+          title: "The Quiet Lie of Moving On",
+          content:
+            "Everyone said love isn't easy,\nIt takes everything in you to\ngive your all to someone else.\nIt takes effort to hold on to\nthat love even when it hurts.\nIt makes your heart bleed\nquietly for the sake of\nstaying.\n\nBut loving you was as easy as\nbreathing.\n\nInstead, it took effort to\nunlove you\nIt breaks my heart to bury you\nin my chest and keep living\non.\nIt took effort to whisper a\nlie.. 'I don't miss you\nanymore'.\n\nIt was easy to love you, but\nwhy does it tear my heart to\nunlove you?\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "11",
+          title: "Love Blooms",
+          content:
+            "I want to fall in love,\nSlowly and steadily.\nLike how morning is drawn to earth,\nAnd how spring blooms\n\nI want to be confident enough,\nTo hold his hand and claim him.\nNot because of fear of losing him,\nBut because of how madly in love I am.\n\nI want to love him gently,\nAnd with resilience, all at once.\nLike the gentle evening breezes,\nAnd like the wild flower that spreads so soon.\n\nI want to stand beside him,\nThrough seasons that change and fade.\nLike the mountains that never waver,\nAnd the stars that always stay.\n\nAnd when at last I find him,\nOur hearts will intertwine.\nNot rushed, not lost, but steady,\nForever, his love and mine.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "12",
+          title: "Misunderstood",
+          content:
+            "She told me, I had misunderstood her words.\nBut how do I tell her it's all my\ninsecurities that are flaring back\nAll the versions of me, who went through\nbeing misunderstood.\nMy trust which was once crushed.\n\nNow, I no longer expect to be fully\nunderstood.\nEvery word might strike me the wrong way.\nI am always on my guard, to defend and\nprotect my still-bandaged heart,\nIt has grown wary of the world around it.\n\nIt's not your word, but all my fear and\ninsecurities that bring out the harshness in\nme,\nA shield to protect my heart from being\nhurt.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "13",
+          title: "Faded Love",
+          content:
+            "If ever your love drifts away,\nLet it come as a soft whisper,\nA quite turning of heart.\nNo long questions about my days,\nNo tangle explanation for your\nabsence.\n\nLet it be gentle like the hush of\nevening,\nThe calmness that follows the sunset.\n\nI would be prepared,\nPrepared for the heartache,\nthe loneliness,\nand the tears that follow\n\nI don't ask for much,\nBut can you still be gentle for one\nlast time\nbefore our final goodbye.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "14",
+          title: "My Beautiful Scars",
+          content:
+            "I was once the talk of the town.\nThe scars, the burns, the terrifying accident.\nA young woman who went through it all,\nThe pain, the change, the trauma.\n\nI hide my scar behind the full sleeve, and the high\nneck\nYet, I can still feel the stare sink deep,\nSome filled with horror, some with pity, some with\ndisgust,\nI lost my sight in one eye and hearing in one ear\nBut somehow I could still feel too much\n\nAnd then, you happened\nYou, who looked at me with so much admiration\nYou, who told me you were proud of me\nYou, who touch my scars with so much love,\nand press soft kisses upon them.\n\nYou love me so much,\nthat I too grow to love myself.\nThrough you, I have grown.\nI am no longer afraid of the stare.\nI now wear them as the medal of survival\n\nI love my scars because of how you see them,\nnot with pity but with reverence\nI know now I am so much more than my scars.\n\nAnd when I falter, I have you to hold on to my\nsanity\nYou are the beautiful blessings the lord sends me\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "15",
+          title: "The Perfect Tilt",
+          content:
+            "I always thought his shoulder was\nthe perfect place to rest my\nhead...neither too high nor too low.\nUntil one day I realized it wasn't\nby chance, it was always him who\ntilted his shoulders toward me, so\nit matched my height. This moment\nmade me understand love and\nrelationships are not about being\nperfect for each other or fitting\nlike a missing piece to each\nother...\n\nThey are about holding on and giving\nin to one another despite many\nshortcomings.\n\nLOVE & RELATIONSHIP",
+          author: "DABIAN",
+        },
+        {
+          id: "16",
+          title: "Moon and Sky",
+          content:
+            "For him, she was the moon,\nglowing even in his darkest night,\nshowering gentle light over him,\nand without her, he was swallowed by\ndarkness...\n\nFor her, he was the sky,\nwithout him, she could not exist\nShe found her light with him,\nand when fear crept upon her,\nshe hid herself safely within his\nembrace...\n\nNot everyone knows about her light and\npresence,\nBut sometimes we keep what's most\nprecious hidden...\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "17",
+          title: "Disappear",
+          content:
+            "One day I will disappear silently,\nleaving behind this chaotic world,\nleaving the memories I cherished,\nleaving my belongings behind,\nleaving the things I once held dear.\n\nI will disappear quietly,\nas if I never existed,\nlike a fragile sandcastle swept away\nby the restless waves of the sea.\n\nYet, I will remain in your memories,\nas a path you once walked,\nas a maze you once wandered,\nas someone with whom you shared\nfaith, love, and unspoken dreams.\n\nI will vanish into thin air,\nfade away like a bubble...\n\nBut I will live on in memories,\nsome sad, some joyful,\nsome beautiful, some painful.\n\nAnd though I disappear silently,\nI still hold the hope\nthat I exist somewhere\nwithin you.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "18",
+          title: "Beloved Warrior",
+          content:
+            "They whisper about the scars\nthe horrible scene, the terror,\nand the scattered soul\nBut I saw the bravest creature\na warrior, who went through\nthe blaze and rose again\nA resemblance to a Phoenix\nreborn\nWith the fire as her crown\n\nThey talk about spark and\nbeauty they claim to have lost.\nBut I saw the spark in her eyes\nthat tells the story of the\nlong battle she fought and won.\n\nHow can I not love you,\nThe beautiful you, who taught\nme courage and resilience,\nThe one who makes me believe\nthat heroes still exist\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "19",
+          title: "The Galaxy",
+          content:
+            "n the galaxy,\nAmong the million-star\nI, a broken piece of Rock,\nTorn apart and away from my home.\n\nIn the galaxy,\nAmong the million-star\nI was lonely and haunted, and I\nkept losing myself,\nbit by bit.\n\nIn the galaxy,\nAmong the million-star\nI found solace in your gaze,\nIt makes me feel worthy to exist.\n\nIn the galaxy,\nAmong the million-star\nI keep looking for the map,\nThat led me to you.\nTo you, who is big and bright,\nand full of life.\n\n~Nyan",
+          author: "Nyan",
+        },
+      ];
+
+      // --- LOCAL STORAGE MANAGEMENT ---
+      let poemInteractions = {
+        likes: {}, // { 'poemId': ['userId1', 'userId2', ...] }
+        comments: {}, // { 'poemId': [{ text: '...', userId: '...', userDisplayName: '...', timestamp: '...' }, ...] }
+      };
+
+      const loadInteractions = () => {
+        try {
+          const storedData = localStorage.getItem("poemInteractions");
+          if (storedData) {
+            poemInteractions = JSON.parse(storedData);
+          }
+        } catch (e) {
+          console.error("Could not load interactions from localStorage:", e);
+        }
+      };
+
+      const saveInteractions = () => {
+        try {
+          localStorage.setItem(
+            "poemInteractions",
+            JSON.stringify(poemInteractions)
+          );
+        } catch (e) {
+          console.error("Could not save interactions to localStorage:", e);
+        }
+      };
+
+      // --- RENDERING FUNCTIONS ---
+
+      const renderPoemCard = (poem) => {
+        const likesArray = poemInteractions.likes[poem.id] || [];
+        const commentsArray = poemInteractions.comments[poem.id] || [];
+        const hasLiked = likesArray.includes(USER_ID);
+        const isAuthor = poem.author === "Nyan"; // Simple check for the 'friend'
+
+        // --- Recent Comments Logic ---
+        const sortedComments = [...commentsArray].sort(
+          (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+        );
+        const recentComments = sortedComments.slice(0, 3); // Get up to 3 recent comments
+
+        let commentsHtml = "";
+        if (recentComments.length > 0) {
+          commentsHtml = `
+                    <div class="mt-4 pt-4 border-t border-slate-100">
+                        <p class="text-xs font-semibold text-slate-500 mb-2 uppercase">Latest Thoughts</p>
+                        <div class="space-y-1">
+                            ${recentComments
+                              .map((comment) => {
+                                const displayName =
+                                  comment.userDisplayName ||
+                                  comment.userId.substring(0, 8);
+                                const isUser = comment.userId === USER_ID;
+                                return `
+                                    <div class="flex text-xs items-start">
+                                        <span class="font-bold mr-1 ${
+                                          isUser
+                                            ? "text-indigo-500"
+                                            : "text-slate-700"
+                                        }">${displayName}:</span>
+                                        <span class="text-slate-600 line-clamp-1">${
+                                          comment.text
+                                        }</span>
+                                    </div>
+                                `;
+                              })
+                              .join("")}
+                        </div>
+                    </div>
+                `;
+        }
+        // --- End Recent Comments Logic ---
+
+        // HTML for a single poem card
+        const cardHtml = `
+                <div id="card-${
+                  poem.id
+                }" class="poem-card bg-white p-6 rounded-2xl shadow-xl transition-all duration-500 hover:shadow-slate-400/50 hover:scale-[1.02] transform border border-transparent hover:border-indigo-500 flex flex-col justify-between h-full cursor-pointer animate-fade-in" data-poem-id="${
+          poem.id
+        }">
+                    <div class="flex-grow">
+                        <h3 class="text-2xl font-serif font-bold mb-2 text-indigo-700 line-clamp-2">${
+                          poem.title
+                        }</h3>
+                        <p class="text-sm text-slate-600 mb-4 font-sans italic">
+                            By ${isAuthor ? "The Author" : poem.author}
+                        </p>
+                        <div class="text-slate-700 font-serif text-base line-clamp-4 leading-relaxed whitespace-pre-wrap opacity-80">
+                            ${poem.content}
+                        </div>
+                        
+                        <!-- Recent Comments Section -->
+                        ${commentsHtml}
+                        
+                    </div>
+                    <div class="mt-6 flex justify-between items-center text-sm border-t border-slate-200 pt-4">
+                        <button data-action="like" data-poem-id="${
+                          poem.id
+                        }" class="flex items-center space-x-2 p-2 rounded-full transition-colors duration-300 group ${
+          hasLiked ? "text-red-500" : "text-slate-500 hover:text-red-400"
+        }">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 transition-transform group-hover:scale-110" viewBox="0 0 24 24" fill="${
+                              hasLiked ? "currentColor" : "none"
+                            }" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/>
+                            </svg>
+                            <span class="font-semibold text-lg ${
+                              hasLiked ? "text-red-500" : "text-slate-700"
+                            }">${likesArray.length}</span>
+                        </button>
+
+                        <div class="flex items-center space-x-3 text-slate-500 font-sans">
+                            <span class="flex items-center space-x-1">
+                                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <path d="M7.9 20A9.35 9.35 0 0 1 4 16.15v-4.3a4.3 4.3 0 0 1 4.3-4.3h8.6a4.3 4.3 0 0 1 4.3 4.3v4.3a4.3 4.3 0 0 1-4.3 4.3H7.9z"/>
+                                </svg>
+                                <span>${commentsArray.length}</span>
+                            </span>
+                            <span data-action="read" class="ml-4 px-3 py-1 bg-indigo-600/30 text-indigo-800 rounded-full text-xs font-medium border border-indigo-600 hover:bg-indigo-600/50">Read Poem</span>
+                        </div>
+                    </div>
+                </div>
+            `;
+        return cardHtml;
+      };
+
+      const renderPoemList = () => {
+        const listContainer = document.getElementById("poem-list");
+        listContainer.innerHTML = initialPoems.map(renderPoemCard).join("");
+
+        // Attach event listeners for card clicks (view) and like buttons
+        document.querySelectorAll(".poem-card").forEach((card) => {
+          card.addEventListener("click", (event) => {
+            const poemId = card.getAttribute("data-poem-id");
+            // Ensure the click didn't originate from the like button
+            if (!event.target.closest('[data-action="like"]')) {
+              showPoemDetail(poemId);
+            }
+          });
+        });
+
+        document.querySelectorAll('[data-action="like"]').forEach((button) => {
+          button.addEventListener("click", (event) => {
+            event.stopPropagation(); // Prevent card click (view)
+            const poemId = button.getAttribute("data-poem-id");
+            toggleLike(poemId);
+          });
+        });
+      };
+
+      const renderComments = (poemId) => {
+        const container = document.getElementById("comments-container");
+        const commentsArray = poemInteractions.comments[poemId] || [];
+
+        // Sort by timestamp descending (newest first)
+        const sortedComments = [...commentsArray].sort(
+          (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
+        );
+
+        if (sortedComments.length === 0) {
+          container.innerHTML = `
+                    <div class="text-center p-4 bg-slate-100 rounded-xl mt-4">
+                        <p class="text-lg text-slate-500 italic font-serif">Be the first to share a moment of reflection here.</p>
+                    </div>
+                `;
+          return;
+        }
+
+        container.innerHTML = sortedComments
+          .map((comment) => {
+            // Use stored display name, falling back to truncated ID if missing (for old comments)
+            const displayName =
+              comment.userDisplayName || comment.userId.substring(0, 8);
+
+            return `
+                <div class="bg-white p-4 rounded-xl shadow-md border border-slate-200 transition-shadow hover:shadow-lg">
+                    <div class="flex items-center space-x-3 mb-2">
+                        <span class="text-sm font-bold text-indigo-600">${displayName}</span>
+                        <span class="text-xs text-slate-500 font-sans">
+                            ${new Date(comment.timestamp).toLocaleDateString()}
+                        </span>
+                        ${
+                          comment.userId === USER_ID
+                            ? '<span class="text-xs text-indigo-600 font-medium bg-indigo-100 px-2 py-0.5 rounded-full">(You)</span>'
+                            : ""
+                        }
+                    </div>
+                    <p class="text-slate-800 whitespace-pre-wrap font-sans">${
+                      comment.text
+                    }</p>
+                </div>
+            `;
+          })
+          .join("");
+
+        // Update comment count title
+        document.getElementById(
+          "comment-count-title"
+        ).textContent = `Reader's Thoughts (${commentsArray.length})`;
+      };
+
+      // --- INTERACTION LOGIC ---
+
+      const toggleLike = (poemId) => {
+        poemInteractions.likes[poemId] = poemInteractions.likes[poemId] || [];
+        const likes = poemInteractions.likes[poemId];
+        const hasLiked = likes.includes(USER_ID);
+
+        if (hasLiked) {
+          // Unlike
+          poemInteractions.likes[poemId] = likes.filter((id) => id !== USER_ID);
+        } else {
+          // Like
+          poemInteractions.likes[poemId].push(USER_ID);
+        }
+
+        saveInteractions();
+        renderPoemList(); // Re-render card list
+
+        // If the detail modal is open, update its contents too
+        const currentPoemId = document
+          .getElementById("modal-content")
+          .getAttribute("data-current-poem-id");
+        if (currentPoemId === poemId) {
+          updateLikeButtonState(poemId);
+        }
+      };
+
+      const updateLikeButtonState = (poemId) => {
+        const likesArray = poemInteractions.likes[poemId] || [];
+        const hasLiked = likesArray.includes(USER_ID);
+        const likeBtn = document.getElementById("detail-like-btn");
+        const likeCountSpan = document.getElementById("detail-like-count");
+        const likeIcon = likeBtn.querySelector("svg");
+
+        likeCountSpan.textContent = `${likesArray.length} Likes`;
+
+        // Adjust background and text colors for the light theme
+        if (hasLiked) {
+          likeBtn.style.backgroundColor = "rgba(239, 68, 68, 0.1)"; // Light Red Tint
+          likeBtn.classList.add("text-red-500");
+          likeBtn.classList.remove("text-indigo-600");
+          likeIcon.setAttribute("fill", "currentColor");
+          likeCountSpan.classList.add("text-red-500");
+          likeCountSpan.classList.remove("text-indigo-600");
+        } else {
+          // Use Indigo accent color for unliked state
+          // Indigo-600: #4f46e5 -> rgba(79, 70, 229, 0.05)
+          likeBtn.style.backgroundColor = "rgba(79, 70, 229, 0.05)";
+          likeBtn.classList.remove("text-red-500");
+          likeBtn.classList.add("text-indigo-600");
+          likeIcon.setAttribute("fill", "none");
+          likeCountSpan.classList.remove("text-red-500");
+          likeCountSpan.classList.add("text-indigo-600");
+        }
+      };
+
+      const submitComment = (event, poemId) => {
+        event.preventDefault();
+        const input = document.getElementById("comment-input");
+        const text = input.value.trim();
+
+        if (!text) return;
+
+        // Note: USER_NAME is set globally on sign-in
+
+        poemInteractions.comments[poemId] =
+          poemInteractions.comments[poemId] || [];
+        poemInteractions.comments[poemId].push({
+          text: text,
+          userId: USER_ID,
+          userDisplayName: USER_NAME, // Use the globally set user name
+          timestamp: new Date().toISOString(),
+        });
+
+        saveInteractions();
+        input.value = ""; // Clear comment input
+
+        renderComments(poemId); // Re-render comments in modal
+        renderPoemList(); // Re-render card list to update comment count and recent comments
+      };
+
+      // --- SIGN-IN LOGIC ---
+
+      const handleInitialSignIn = (event) => {
+        event.preventDefault();
+        const input = document.getElementById("initial-name-input");
+        const submittedName = input.value.trim();
+
+        if (submittedName) {
+          USER_NAME = submittedName;
+          localStorage.setItem("localUserName", submittedName);
+
+          // Finalize setup after name is set
+          document.getElementById(
+            "user-display"
+          ).innerHTML = `You: <span class="text-indigo-600 font-medium">${USER_NAME}</span>`;
+          document.getElementById("signin-modal").classList.add("hidden");
+          loadInteractions();
+          renderPoemList();
+        }
+      };
+
+      const checkAndPromptForName = () => {
+        const isNameDefault = USER_NAME.startsWith(DEFAULT_USER_PREFIX);
+
+        // Attach handler for the sign-in form
+        document
+          .getElementById("signin-form")
+          .addEventListener("submit", handleInitialSignIn);
+
+        if (isNameDefault) {
+          document.getElementById("signin-modal").classList.remove("hidden");
+        } else {
+          // If name is already set, display it immediately and render content
+          document.getElementById(
+            "user-display"
+          ).innerHTML = `You: <span class="text-indigo-600 font-medium">${USER_NAME}</span>`;
+          loadInteractions();
+          renderPoemList();
+        }
+      };
+
+      // --- DETAIL MODAL LOGIC ---
+
+      let currentPoemId = null;
+
+      const showPoemDetail = (poemId) => {
+        const poem = initialPoems.find((p) => p.id === poemId);
+        if (!poem) return;
+
+        currentPoemId = poemId;
+        const modalContent = document.getElementById("modal-content");
+        modalContent.setAttribute("data-current-poem-id", poemId);
+
+        document.getElementById("detail-title").textContent = poem.title;
+        document.getElementById(
+          "detail-author"
+        ).textContent = `By ${poem.author}`;
+        document.getElementById("detail-content").textContent = poem.content;
+
+        // Update the commenting name display in the modal
+        document.getElementById("commenter-name").textContent = USER_NAME;
+
+        // Update interactions in modal
+        updateLikeButtonState(poemId);
+        renderComments(poemId);
+
+        // Set up comment form submit handler for the current poem
+        const commentForm = document.getElementById("comment-form");
+        // Remove old handler first to prevent memory leaks/multiple submissions
+        if (commentForm.currentHandler) {
+          commentForm.removeEventListener("submit", commentForm.currentHandler);
+        }
+        const newHandler = (e) => submitComment(e, poemId);
+        commentForm.addEventListener("submit", newHandler);
+        commentForm.currentHandler = newHandler;
+
+        // Set up like button click handler for the current poem
+        const detailLikeBtn = document.getElementById("detail-like-btn");
+        if (detailLikeBtn.currentHandler) {
+          detailLikeBtn.removeEventListener(
+            "click",
+            detailLikeBtn.currentHandler
+          );
+        }
+        const newLikeHandler = () => toggleLike(poemId);
+        detailLikeBtn.addEventListener("click", newLikeHandler);
+        detailLikeBtn.currentHandler = newLikeHandler;
+
+        document.getElementById("detail-modal").classList.remove("hidden");
+      };
+
+      const hidePoemDetail = () => {
+        currentPoemId = null;
+        document.getElementById("detail-modal").classList.add("hidden");
+      };
+
+      // --- INITIALIZATION ---
+
+      window.onload = () => {
+        // Set up modal close handlers for the detail modal
+        document
+          .getElementById("close-modal-btn")
+          .addEventListener("click", hidePoemDetail);
+        document
+          .getElementById("detail-modal")
+          .addEventListener("click", (e) => {
+            // Close when clicking outside the modal content
+            if (e.target.id === "detail-modal") {
+              hidePoemDetail();
+            }
+          });
+
+        // Check if the user needs to sign in first
+        checkAndPromptForName();
+      };
+    </script>
+  </body>
+</html>
