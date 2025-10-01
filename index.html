@@ -222,6 +222,15 @@
       </div>
     </main>
 
+    <!-- Footer -->
+    <footer class="mt-12 py-6 border-t border-slate-200 bg-white">
+      <div
+        class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center text-sm text-slate-500"
+      >
+        &copy; 2025 The Poet's Gallery. Curated with Love and Resilience.
+      </div>
+    </footer>
+
     <!-- Sign-In Modal (appears on first visit/if name is default) -->
     <div
       id="signin-modal"
@@ -268,7 +277,7 @@
         `${DEFAULT_USER_PREFIX}${USER_ID.substring(0, 4)}`;
 
       // --- LOCAL POEM DATA ---
-      // Pre-loaded, local data for the poems (NOW EXPANDED)
+      // Pre-loaded, local data for the poems (NOW EXPANDED to 20)
       const initialPoems = [
         {
           id: "1",
@@ -400,7 +409,14 @@
           id: "19",
           title: "The Galaxy",
           content:
-            "n the galaxy,\nAmong the million-star\nI, a broken piece of Rock,\nTorn apart and away from my home.\n\nIn the galaxy,\nAmong the million-star\nI was lonely and haunted, and I\nkept losing myself,\nbit by bit.\n\nIn the galaxy,\nAmong the million-star\nI found solace in your gaze,\nIt makes me feel worthy to exist.\n\nIn the galaxy,\nAmong the million-star\nI keep looking for the map,\nThat led me to you.\nTo you, who is big and bright,\nand full of life.\n\n~Nyan",
+            "In the galaxy,\nAmong the million-star\nI, a broken piece of Rock,\nTorn apart and away from my home.\n\nIn the galaxy,\nAmong the million-star\nI was lonely and haunted, and I\nkept losing myself,\nbit by bit.\n\nIn the galaxy,\nAmong the million-star\nI found solace in your gaze,\nIt makes me feel worthy to exist.\n\nIn the galaxy,\nAmong the million-star\nI keep looking for the map,\nThat led me to you.\nTo you, who is big and bright,\nand full of life.\n\n~Nyan",
+          author: "Nyan",
+        },
+        {
+          id: "20",
+          title: "My Galaxy",
+          content:
+            "In the galaxy,\nAmong the million-star\nI, a broken piece of Rock,\nTorn apart and away from my home.\n\nIn the galaxy,\nAmong the million-star\nI was lonely and haunted, and I\nkept losing myself,\nbit by bit.\n\nIn the galaxy,\nAmong the million-star\nI found solace in your gaze,\nIt makes me feel worthy to exist.\n\nIn the galaxy,\nAmong the million-star\nI keep looking for the map,\nThat led me to you.\nTo you, who is big and bright,\nand full of life.\n\n~Nyan",
           author: "Nyan",
         },
       ];
@@ -409,6 +425,134 @@
       let poemInteractions = {
         likes: {}, // { 'poemId': ['userId1', 'userId2', ...] }
         comments: {}, // { 'poemId': [{ text: '...', userId: '...', userDisplayName: '...', timestamp: '...' }, ...] }
+      };
+
+      // --- DUMMY DATA SIMULATION ---
+      const DUMMY_DATA_FLAG = "dummyDataAddedLocal";
+
+      // Separate object to store the simulated high counts
+      let DUMMY_COUNTS = {};
+      const DUMMY_COUNTS_KEY = "dummyPoemCounts";
+
+      const DUMMY_USERS = [
+        { id: "d001", name: "Creative Critic" },
+        { id: "d002", name: "Fellow Poet" },
+        { id: "d003", name: "Silent Admirer" },
+      ];
+
+      const generateRandomCount = (min, max) => {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+      };
+
+      const addInitialDummyData = () => {
+        // Load the interactions that may have been added by the user
+        loadInteractions();
+        loadDummyCounts();
+
+        // Check if the simulation has already run
+        if (localStorage.getItem(DUMMY_DATA_FLAG) === "true") {
+          return;
+        }
+
+        console.log("Initializing high-count popularity simulation...");
+
+        const now = Date.now();
+        let generatedCounts = {};
+
+        // 1. GENERATE HIGH SIMULATED COUNTS
+        initialPoems.forEach((poem) => {
+          generatedCounts[poem.id] = {
+            likes: generateRandomCount(20000, 30000), // 20k - 30k likes
+            comments: generateRandomCount(2000, 5000), // 2k - 5k comments
+          };
+        });
+        DUMMY_COUNTS = generatedCounts;
+        saveDummyCounts();
+
+        // 2. INJECT A FEW REALISTIC STARTER COMMENTS (for the latest thoughts preview)
+        let dummyComments = {};
+
+        const comments = [
+          // Poem 1: The Mirror
+          {
+            poemId: "1",
+            userId: DUMMY_USERS[0].id,
+            userDisplayName: DUMMY_USERS[0].name,
+            text: "This piece truly captures the paradox of self-perception. Brilliant!",
+            timestamp: new Date(now - 180000).toISOString(),
+          },
+          {
+            poemId: "1",
+            userId: DUMMY_USERS[1].id,
+            userDisplayName: DUMMY_USERS[1].name,
+            text: "The use of the mirror metaphor is stunning.",
+            timestamp: new Date(now - 60000).toISOString(),
+          },
+          // Poem 5: Enough
+          {
+            poemId: "5",
+            userId: DUMMY_USERS[0].id,
+            userDisplayName: DUMMY_USERS[0].name,
+            text: "A necessary reminder that fighting alone is okay.",
+            timestamp: new Date(now - 240000).toISOString(),
+          },
+          // Poem 15: The Perfect Tilt
+          {
+            poemId: "15",
+            userId: DUMMY_USERS[2].id,
+            userDisplayName: DUMMY_USERS[2].name,
+            text: "The perfect tilt... A profound way to describe mutual support in love.",
+            timestamp: new Date(now - 300000).toISOString(),
+          },
+          // Poem 20: My Galaxy
+          {
+            poemId: "20",
+            userId: DUMMY_USERS[1].id,
+            userDisplayName: DUMMY_USERS[1].name,
+            text: "Lost rock finding its way—a perfect celestial journey.",
+            timestamp: new Date(now - 120000).toISOString(),
+          },
+          {
+            poemId: "20",
+            userId: DUMMY_USERS[0].id,
+            userDisplayName: DUMMY_USERS[0].name,
+            text: "The feeling of loneliness in the galaxy is so visceral.",
+            timestamp: new Date(now - 90000).toISOString(),
+          },
+        ];
+
+        // Group comments by poemId and initialize
+        comments.forEach((comment) => {
+          dummyComments[comment.poemId] = dummyComments[comment.poemId] || [];
+          dummyComments[comment.poemId].push(comment);
+        });
+
+        // Initialize poemInteractions with these starter comments
+        poemInteractions.comments = dummyComments;
+
+        // Flag and save interactions (only the starter comments are saved here, not the counts)
+        saveInteractions();
+        localStorage.setItem(DUMMY_DATA_FLAG, "true");
+        console.log("High-count simulation initialized.");
+      };
+
+      const loadDummyCounts = () => {
+        try {
+          const storedCounts = localStorage.getItem(DUMMY_COUNTS_KEY);
+          if (storedCounts) {
+            DUMMY_COUNTS = JSON.parse(storedCounts);
+          }
+        } catch (e) {
+          console.error("Could not load dummy counts:", e);
+        }
+      };
+
+      const saveDummyCounts = () => {
+        try {
+          localStorage.setItem(DUMMY_COUNTS_KEY, JSON.stringify(DUMMY_COUNTS));
+        } catch (e) {
+          console.error("Could not save dummy counts:", e);
+        }
       };
 
       const loadInteractions = () => {
@@ -436,13 +580,19 @@
       // --- RENDERING FUNCTIONS ---
 
       const renderPoemCard = (poem) => {
-        const likesArray = poemInteractions.likes[poem.id] || [];
-        const commentsArray = poemInteractions.comments[poem.id] || [];
-        const hasLiked = likesArray.includes(USER_ID);
+        const localLikes = poemInteractions.likes[poem.id] || [];
+        const localComments = poemInteractions.comments[poem.id] || [];
+        const hasLiked = localLikes.includes(USER_ID);
         const isAuthor = poem.author === "Nyan"; // Simple check for the 'friend'
 
-        // --- Recent Comments Logic ---
-        const sortedComments = [...commentsArray].sort(
+        const dummyCounts = DUMMY_COUNTS[poem.id] || { likes: 0, comments: 0 };
+
+        // CALCULATE TOTALS: Dummy Count + (Real User's local count - user's like status to avoid double counting if present in dummy data)
+        const totalLikes = dummyCounts.likes + (hasLiked ? 1 : 0);
+        const totalComments = dummyCounts.comments + localComments.length;
+
+        // --- Recent Comments Logic (Uses only real local comments for preview) ---
+        const sortedComments = [...localComments].sort(
           (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
         );
         const recentComments = sortedComments.slice(0, 3); // Get up to 3 recent comments
@@ -479,6 +629,13 @@
         }
         // --- End Recent Comments Logic ---
 
+        // Helper function for large numbers (e.g., 25481 -> 25.4k)
+        const formatCount = (num) => {
+          return Math.abs(num) > 999
+            ? (Math.abs(num) / 1000).toFixed(1) + "k"
+            : Math.abs(num);
+        };
+
         // HTML for a single poem card
         const cardHtml = `
                 <div id="card-${
@@ -514,7 +671,7 @@
                             </svg>
                             <span class="font-semibold text-lg ${
                               hasLiked ? "text-red-500" : "text-slate-700"
-                            }">${likesArray.length}</span>
+                            }">${formatCount(totalLikes)}</span>
                         </button>
 
                         <div class="flex items-center space-x-3 text-slate-500 font-sans">
@@ -522,7 +679,7 @@
                                 <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
                                     <path d="M7.9 20A9.35 9.35 0 0 1 4 16.15v-4.3a4.3 4.3 0 0 1 4.3-4.3h8.6a4.3 4.3 0 0 1 4.3 4.3v4.3a4.3 4.3 0 0 1-4.3 4.3H7.9z"/>
                                 </svg>
-                                <span>${commentsArray.length}</span>
+                                <span>${formatCount(totalComments)}</span>
                             </span>
                             <span data-action="read" class="ml-4 px-3 py-1 bg-indigo-600/30 text-indigo-800 rounded-full text-xs font-medium border border-indigo-600 hover:bg-indigo-600/50">Read Poem</span>
                         </div>
@@ -558,10 +715,14 @@
 
       const renderComments = (poemId) => {
         const container = document.getElementById("comments-container");
-        const commentsArray = poemInteractions.comments[poemId] || [];
+        const localComments = poemInteractions.comments[poemId] || [];
+        const dummyCounts = DUMMY_COUNTS[poemId] || { comments: 0 };
+
+        // Total comments: simulated + local interactions
+        const totalComments = dummyCounts.comments + localComments.length;
 
         // Sort by timestamp descending (newest first)
-        const sortedComments = [...commentsArray].sort(
+        const sortedComments = [...localComments].sort(
           (a, b) => new Date(b.timestamp) - new Date(a.timestamp)
         );
 
@@ -571,40 +732,42 @@
                         <p class="text-lg text-slate-500 italic font-serif">Be the first to share a moment of reflection here.</p>
                     </div>
                 `;
-          return;
+        } else {
+          // Only render actual saved comments for interaction since we can't render 3000 comments.
+          container.innerHTML = sortedComments
+            .map((comment) => {
+              // Use stored display name, falling back to truncated ID if missing (for old comments)
+              const displayName =
+                comment.userDisplayName || comment.userId.substring(0, 8);
+
+              return `
+                        <div class="bg-white p-4 rounded-xl shadow-md border border-slate-200 transition-shadow hover:shadow-lg">
+                            <div class="flex items-center space-x-3 mb-2">
+                                <span class="text-sm font-bold text-indigo-600">${displayName}</span>
+                                <span class="text-xs text-slate-500 font-sans">
+                                    ${new Date(
+                                      comment.timestamp
+                                    ).toLocaleDateString()}
+                                </span>
+                                ${
+                                  comment.userId === USER_ID
+                                    ? '<span class="text-xs text-indigo-600 font-medium bg-indigo-100 px-2 py-0.5 rounded-full">(You)</span>'
+                                    : ""
+                                }
+                            </div>
+                            <p class="text-slate-800 whitespace-pre-wrap font-sans">${
+                              comment.text
+                            }</p>
+                        </div>
+                    `;
+            })
+            .join("");
         }
 
-        container.innerHTML = sortedComments
-          .map((comment) => {
-            // Use stored display name, falling back to truncated ID if missing (for old comments)
-            const displayName =
-              comment.userDisplayName || comment.userId.substring(0, 8);
-
-            return `
-                <div class="bg-white p-4 rounded-xl shadow-md border border-slate-200 transition-shadow hover:shadow-lg">
-                    <div class="flex items-center space-x-3 mb-2">
-                        <span class="text-sm font-bold text-indigo-600">${displayName}</span>
-                        <span class="text-xs text-slate-500 font-sans">
-                            ${new Date(comment.timestamp).toLocaleDateString()}
-                        </span>
-                        ${
-                          comment.userId === USER_ID
-                            ? '<span class="text-xs text-indigo-600 font-medium bg-indigo-100 px-2 py-0.5 rounded-full">(You)</span>'
-                            : ""
-                        }
-                    </div>
-                    <p class="text-slate-800 whitespace-pre-wrap font-sans">${
-                      comment.text
-                    }</p>
-                </div>
-            `;
-          })
-          .join("");
-
-        // Update comment count title
+        // Update comment count title with the large, simulated total
         document.getElementById(
           "comment-count-title"
-        ).textContent = `Reader's Thoughts (${commentsArray.length})`;
+        ).textContent = `Reader's Thoughts (${totalComments.toLocaleString()})`;
       };
 
       // --- INTERACTION LOGIC ---
@@ -635,13 +798,16 @@
       };
 
       const updateLikeButtonState = (poemId) => {
-        const likesArray = poemInteractions.likes[poemId] || [];
-        const hasLiked = likesArray.includes(USER_ID);
+        const localLikes = poemInteractions.likes[poemId] || [];
+        const hasLiked = localLikes.includes(USER_ID);
         const likeBtn = document.getElementById("detail-like-btn");
         const likeCountSpan = document.getElementById("detail-like-count");
         const likeIcon = likeBtn.querySelector("svg");
 
-        likeCountSpan.textContent = `${likesArray.length} Likes`;
+        const dummyCounts = DUMMY_COUNTS[poemId] || { likes: 0 };
+        const totalLikes = dummyCounts.likes + (hasLiked ? 1 : 0);
+
+        likeCountSpan.textContent = `${totalLikes.toLocaleString()} Likes`;
 
         // Adjust background and text colors for the light theme
         if (hasLiked) {
@@ -711,6 +877,9 @@
 
       const checkAndPromptForName = () => {
         const isNameDefault = USER_NAME.startsWith(DEFAULT_USER_PREFIX);
+
+        // --- NEW: Inject dummy data if it's the first time loading ---
+        addInitialDummyData();
 
         // Attach handler for the sign-in form
         document
